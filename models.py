@@ -1,10 +1,6 @@
-from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, Integer, String, Boolean
 from database import Base
 
-# =====================================================================
-# TABLA DE USUARIOS (YA EXISTENTE)
-# =====================================================================
 class Usuario(Base):
     __tablename__ = "usuarios"
 
@@ -13,32 +9,3 @@ class Usuario(Base):
     email = Column(String, unique=True, index=True)
     hashed_password = Column(String)
     es_admin = Column(Boolean, default=False)
-
-# =====================================================================
-# TABLA DE CATEGORÍAS (NUEVA)
-# =====================================================================
-class Categoria(Base):
-    __tablename__ = "categorias"
-
-    id = Column(Integer, primary_key=True, index=True)
-    nombre = Column(String, unique=True, index=True)
-
-    # Relación: Una categoría puede tener muchos productos
-    productos = relationship("Producto", back_populates="categoria", cascade="all, delete-orphan")
-
-# =====================================================================
-# TABLA DE PRODUCTOS (NUEVA)
-# =====================================================================
-class Producto(Base):
-    __tablename__ = "productos"
-
-    id = Column(Integer, primary_key=True, index=True)
-    nombre = Column(String, index=True)
-    precio = Column(Float)
-    en_stock = Column(Boolean, default=True)
-    
-    # Clave foránea que conecta el producto con su categoría
-    categoria_id = Column(Integer, ForeignKey("categorias.id"))
-
-    # Relación: Cada producto pertenece a una categoría
-    categoria = relationship("Categoria", back_populates="productos")
