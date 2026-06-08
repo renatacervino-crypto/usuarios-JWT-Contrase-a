@@ -1,26 +1,54 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
-from models import Usuario
-import schemas
-from utils import hash_password
+import models, schemas
+from auth import hash_password  # Traemos la función de encriptación
 
-def obtener_usuario_por_email(db: Session, email: str) -> Usuario | None:
-    return db.query(Usuario).filter(Usuario.email == email).first()
+# ==========================================
+#   FUNCIONES DE PRODUCTOS (Tus funciones originales)
+# ==========================================
 
-def obtener_usuario_por_id(db: Session, usuario_id: int) -> Usuario | None:
-    return db.query(Usuario).filter(Usuario.id == usuario_id).first()
+def obtener_productos(db: Session):
+    return db.query(models.Producto).all()
 
-def crear_usuario(db: Session, usuario: schemas.UsuarioCreate) -> Usuario:
-    existe = db.query(Usuario).filter(
-        or_(Usuario.email == usuario.email, Usuario.nombre == usuario.nombre)
-    ).first()
-    if existe:
-        raise ValueError("Ya existe un usuario con ese email o nombre")
+def crear_producto(db: Session, producto: schemas.ProductoCreate):
+    db_producto = models.Producto(
+        nombre=producto.nombre,
+        precio=producto.precio,
+        en_stock=producto.en_stock,
+        categoria_id=producto.categoria_id
+    )
+    db.add(db_producto)
+    db.commit()
+    db.refresh(db_producto)
+    return db_producto
 
-    db_usuario = Usuario(
+
+# ==========================================
+#   FUNCIONES DE CATEGORÍAS (Tus funciones originales)
+# ==========================================
+
+def obtener_categorias(db: Session):
+    return db.query(models.Categoria).all()
+
+def crear_categoria(db: Session, categoria: schemas.CategoriaCreate):
+    db_categoria = models.Categoria(nombre=categoria.nombre)
+    db.add(db_categoria)
+    db.commit()
+    db.refresh(db_categoria)
+    return db_categoria
+
+
+# ==========================================
+#   NUEVAS FUNCIONES: USUARIOS
+# ==========================================
+
+def obtener_usuario_por_email(db: Session, email: str):
+    return db.query(models.Usuario).filter(models.Usuario.email == email).first()
+
+def crear_usuario(db: Session, usuario: schemas.UsuarioCreate):
+    db_usuario = models.Usuario(
         nombre=usuario.nombre,
         email=usuario.email,
-        hashed_password=hash_password(usuario.password),
+        hashed_password=hash_password(usuario.password),  # Guardamos el hash, no la clave plana
         es_admin=usuario.es_admin
     )
     db.add(db_usuario)
